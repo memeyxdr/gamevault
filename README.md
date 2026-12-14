@@ -7,7 +7,7 @@ GameVault is a browser gaming hub that brings together gaming websites and direc
 
 ## Features
 - Curated gaming websites
-- Direct browser game links
+-  game links
 - Simple, easy-to-use interface
 - Regular updates and improvements
 
