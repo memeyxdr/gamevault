@@ -90,6 +90,63 @@
   animation: modal-scale-out 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Subtle life: content rises in, pages fade in, ambient glows drift,
+   and accent highlights breathe slowly. */
+@keyframes gv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.gv-rise {
+  animation: gv-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* Small stagger helpers for lists of cards */
+.gv-d1 { animation-delay: 60ms; }
+.gv-d2 { animation-delay: 120ms; }
+.gv-d3 { animation-delay: 180ms; }
+.gv-d4 { animation-delay: 240ms; }
+.gv-d5 { animation-delay: 300ms; }
+.gv-d6 { animation-delay: 360ms; }
+
+@keyframes gv-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(14px, -12px, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.gv-drift {
+  animation: gv-drift 16s ease-in-out infinite;
+}
+
+.gv-drift-slow {
+  animation: gv-drift 22s ease-in-out infinite reverse;
+}
+
+@keyframes gv-breathe {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(var(--gv-accent-rgb), 0);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(var(--gv-accent-rgb), 0.22);
+  }
+}
+
+.gv-breathe {
+  animation: gv-breathe 4.5s ease-in-out infinite;
+}
+
 /* Base Accent Variables */
 :root {
   --gv-accent: #a855f7;
@@ -174,9 +231,14 @@ html[data-theme="dark"] .light-directory-card:hover {
 .performance-mode .animate-pulse,
 .performance-mode .animate-toast-in,
 .performance-mode .animate-modal-in,
-.performance-mode .animate-modal-out {
+.performance-mode .animate-modal-out,
+.performance-mode .gv-rise,
+.performance-mode .gv-drift,
+.performance-mode .gv-drift-slow,
+.performance-mode .gv-breathe {
   animation: none !important;
   transition: none !important;
+  opacity: 1 !important;
 }
 
 .performance-mode .shadow-2xl,
@@ -204,6 +266,26 @@ html.reduce-motion {
 .reduce-motion .blur-3xl,
 .reduce-motion .blur-2xl {
   animation: none !important;
+}
+
+.reduce-motion .gv-rise,
+.reduce-motion .gv-drift,
+.reduce-motion .gv-drift-slow,
+.reduce-motion .gv-breathe {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gv-rise,
+  .gv-drift,
+  .gv-drift-slow,
+  .gv-breathe {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 /* Light Mode Overrides */
@@ -483,6 +565,121 @@ html[data-theme="light"] .placeholder\:text-neutral-500::placeholder {
 html.light .divide-neutral-800 > :not([hidden]) ~ :not([hidden]),
 html[data-theme="light"] .divide-neutral-800 > :not([hidden]) ~ :not([hidden]) {
   border-color: #e2e8f0 !important;
+}
+
+/* Christmas theme: falling white dots and a festive tint on the top bar. */
+@keyframes gv-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--gv-snow-drift, 0px), 110vh, 0);
+    opacity: 0;
+  }
+}
+
+.gv-snowflake {
+  position: absolute;
+  top: -10vh;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
+  animation-name: gv-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+html[data-season="christmas"] header.sticky {
+  background-image: linear-gradient(
+    90deg,
+    rgba(220, 38, 38, 0.16) 0%,
+    rgba(220, 38, 38, 0) 30%,
+    rgba(220, 38, 38, 0) 55%,
+    rgba(250, 204, 21, 0.08) 75%,
+    rgba(16, 185, 129, 0.16) 100%
+  );
+}
+
+.reduce-motion .gv-snowflake,
+.performance-mode .gv-snowflake {
+  display: none;
+}
+
+/* Christmas theme: brighter secondary text so it stays easy to read over the
+   red and green glow. Green is the partner color of the red accent. */
+:root {
+  --gv-season-green: #16a34a;
+}
+
+html[data-season="christmas"] .text-neutral-300 {
+  color: #e6ebf2 !important;
+}
+
+html[data-season="christmas"] .text-neutral-400 {
+  color: #cbd5e1 !important;
+}
+
+html[data-season="christmas"] .text-neutral-500,
+html[data-season="christmas"] .text-neutral-600 {
+  color: #aeb9c8 !important;
+}
+
+html[data-theme="light"][data-season="christmas"] .text-neutral-300,
+html[data-theme="light"][data-season="christmas"] .text-neutral-400 {
+  color: #334155 !important;
+}
+
+html[data-theme="light"][data-season="christmas"] .text-neutral-500,
+html[data-theme="light"][data-season="christmas"] .text-neutral-600 {
+  color: #43526b !important;
+}
+
+/* Navigation Christmas tree: only this icon has moving lights */
+@keyframes gv-tree-bulb-glow {
+  0%, 100% {
+    opacity: 0.4;
+    filter: drop-shadow(0 0 0.5px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2.2px currentColor) drop-shadow(0 0 4px currentColor);
+  }
+}
+
+.gv-tree-bulb {
+  animation: gv-tree-bulb-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes gv-tree-star-twinkle {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.gv-tree-star {
+  animation: gv-tree-star-twinkle 3.4s ease-in-out infinite;
+}
+
+.reduce-motion .gv-tree-bulb,
+.reduce-motion .gv-tree-star,
+.performance-mode .gv-tree-bulb,
+.performance-mode .gv-tree-star {
+  animation: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* A green line under the top bar gives the theme both holiday colors */
+html[data-season="christmas"] header.sticky {
+  border-bottom-color: rgba(22, 163, 74, 0.45) !important;
+  box-shadow: 0 4px 20px -10px rgba(22, 163, 74, 0.35) !important;
 }
 
 

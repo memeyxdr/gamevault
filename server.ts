@@ -160,7 +160,11 @@ async function startServer() {
     // Development mode: Mount Vite middleware
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        hmr: false,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -172,8 +176,11 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Vault AI Server listening on port ${PORT}`);
+  // HOST=0.0.0.0 lets other devices on the same network reach the app.
+  const HOST = process.env.HOST || '127.0.0.1';
+
+  app.listen(PORT, HOST, () => {
+    console.log(`Vault AI Server listening on http://${HOST}:${PORT}`);
   });
 }
 

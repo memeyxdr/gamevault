@@ -33,6 +33,7 @@ export type ViewMode =
   | 'best-games'
   | 'best-websites'
   | 'direct-games'
+  | 'videos'
   | 'favorites'
   | 'category-detail'
   | 'ai-chat'
@@ -40,6 +41,22 @@ export type ViewMode =
 
 /** Edge the persistent navigation bar can be docked to on wide screens. */
 export type NavPosition = 'left' | 'right' | 'top' | 'bottom';
+
+/** Appearance of the navigation: floating iPhone-duo rail or the classic docked bar. */
+export type RailStyle = 'duo' | 'original';
+
+export const RAIL_STYLES: { id: RailStyle; label: string; description: string }[] = [
+  {
+    id: 'duo',
+    label: 'iPhone Duo Style',
+    description: 'Floating frosted-glass rail on the right edge',
+  },
+  {
+    id: 'original',
+    label: 'Original Style',
+    description: 'Classic GameVault docked navigation bar',
+  },
+];
 
 export const NAV_POSITIONS: { id: NavPosition; label: string; description: string }[] = [
   { id: 'left', label: 'Left', description: 'Vertical rail on the left edge' },
@@ -66,6 +83,9 @@ export interface GameVaultSettings {
   compactRail: boolean;
   showRailLabels: boolean;
   navPosition: NavPosition;
+  railStyle: RailStyle;
+  christmasTheme: boolean;
+  snowfall: boolean;
   cloakEnabled: boolean;
   cloakTitle: string;
 }
@@ -90,6 +110,9 @@ export const DEFAULT_SETTINGS: GameVaultSettings = {
   compactRail: false,
   showRailLabels: true,
   navPosition: 'left',
+  railStyle: 'original',
+  christmasTheme: false,
+  snowfall: false,
   cloakEnabled: false,
   cloakTitle: DEFAULT_CLOAK_TITLE,
 };

@@ -145,10 +145,10 @@ export const PasscodeGate: React.FC<PasscodeGateProps> = ({ onUnlock }) => {
   const isLockedOut = lockoutRemaining > 0;
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#09090b] px-4 py-8 relative overflow-hidden select-none">
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#09090b] px-4 py-8 relative overflow-hidden select-none gv-rise">
       {/* Background Halloween pumpkin orange & purple ambient glows */}
-      <div className="absolute -top-32 -left-32 w-96 h-96 bg-orange-500/12 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -top-32 -left-32 w-96 h-96 bg-orange-500/12 rounded-full blur-3xl pointer-events-none gv-drift" />
+      <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl pointer-events-none gv-drift-slow" />
 
       <div
         className={`w-full max-w-md rounded-2xl border border-orange-950/40 bg-[#121316]/95 backdrop-blur-xl p-6 sm:p-8 shadow-2xl relative z-10 transition-transform shadow-orange-500/5 ${
@@ -161,7 +161,7 @@ export const PasscodeGate: React.FC<PasscodeGateProps> = ({ onUnlock }) => {
             className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-colors ${
               isLockedOut
                 ? 'bg-red-950/80 border-red-700/80 text-red-400'
-                : 'bg-[#181a1d] border-orange-500/30 text-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.15)]'
+                : 'bg-[#181a1d] border-orange-500/30 text-orange-400 shadow-[0_0_20px_rgba(249,115,22,0.15)] gv-breathe'
             }`}
           >
             {isLockedOut ? (
@@ -277,22 +277,20 @@ export const PasscodeGate: React.FC<PasscodeGateProps> = ({ onUnlock }) => {
             )}
           </button>
         </form>
-
-        {/* Get code footer */}
-        <div className="mt-6 flex items-center justify-center gap-2 border-t border-neutral-800/70 pt-4">
-          <span className="text-[10px] sm:text-[11px] text-neutral-500 font-mono">Get code from GitHub</span>
-          <a
-            href="https://github.com/memeyxdr/gamevault"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Get code from GitHub"
-            title="Get code from GitHub"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-neutral-800 bg-[#16181b] text-neutral-400 hover:text-orange-400 hover:border-orange-500/50 transition-colors"
-          >
-            <Github className="h-3.5 w-3.5" />
-          </a>
-        </div>
       </div>
+
+      {/* Small corner source link */}
+      <a
+        href="https://github.com/memeyxdr/gamevault"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Get code from GitHub"
+        title="Get code from GitHub"
+        className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-[#16181b]/80 px-2 py-1 text-neutral-500 hover:text-orange-400 hover:border-orange-500/50 transition-colors"
+      >
+        <span className="text-[10px] font-mono">Get code from GitHub</span>
+        <Github className="h-3 w-3 shrink-0" />
+      </a>
 
       {/* Brief Bottom Confirmation Toast */}
       {isUnlockedSuccess && (

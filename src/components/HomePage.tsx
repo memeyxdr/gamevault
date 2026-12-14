@@ -42,10 +42,10 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 1. HERO BANNER - Halloween Atmospheric Looks */}
       <section className="relative overflow-hidden rounded-2xl border border-orange-950/40 bg-gradient-to-br from-neutral-900 via-neutral-950 to-neutral-900 p-6 sm:p-10 shadow-2xl light-home-hero">
         {/* Halloween Jack-o'-Lantern & Witch-Purple Glows */}
-        <div className="absolute right-0 top-0 -mr-16 -mt-16 h-72 w-72 rounded-full bg-orange-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute left-1/3 bottom-0 -mb-20 h-64 w-64 rounded-full bg-purple-600/15 blur-3xl pointer-events-none" />
+        <div className="absolute right-0 top-0 -mr-16 -mt-16 h-72 w-72 rounded-full bg-orange-500/15 blur-3xl pointer-events-none gv-drift" />
+        <div className="absolute left-1/3 bottom-0 -mb-20 h-64 w-64 rounded-full bg-purple-600/15 blur-3xl pointer-events-none gv-drift-slow" />
 
-        <div className="relative z-10 max-w-3xl space-y-4">
+        <div className="relative z-10 max-w-3xl space-y-4 gv-rise">
           <div className="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-orange-400">
             <Flame className="h-3.5 w-3.5" />
             <span>Official Vault Directory & Hub</span>
@@ -56,7 +56,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               type="button"
               onClick={onOpenWhatsNew}
               className="text-left hover:text-orange-300 transition-colors cursor-pointer flex items-center gap-2"
-              title="Click to view What's new in v1.7"
+              title="Click to view What's new in v1.8"
             >
               <span>GameVault</span>
             </button>
@@ -67,7 +67,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs font-mono font-medium rounded-full border border-orange-500/40 bg-orange-500/10 px-3 py-1 text-orange-400 hover:bg-orange-500/20 transition-all cursor-pointer"
                 title="View changelog"
               >
-                <span>v1.7</span>
+                <span>v1.8</span>
               </button>
             )}
           </h1>
@@ -103,7 +103,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={onOpenWhatsNew}
                 className="inline-flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-800/80 px-4 py-2.5 text-xs sm:text-sm font-semibold text-neutral-200 hover:border-orange-500/40 hover:text-orange-300 transition-all cursor-pointer"
               >
-                <span>What's new in v1.7</span>
+                <span>What's new in v1.8</span>
               </button>
             )}
           </div>
@@ -114,7 +114,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         <div
           onClick={() => onNavigate('all-sites')}
-          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-orange-500/40 hover:bg-neutral-900 transition-all"
+          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-orange-500/40 hover:bg-neutral-900 hover:-translate-y-0.5 transition-all gv-rise"
         >
           <div className="flex items-center justify-between text-neutral-400 text-xs">
             <span>Total Sites</span>
@@ -128,7 +128,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         <div
           onClick={() => onNavigate('best-games')}
-          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-yellow-500/40 hover:bg-neutral-900 transition-all"
+          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-yellow-500/40 hover:bg-neutral-900 hover:-translate-y-0.5 transition-all gv-rise gv-d1"
         >
           <div className="flex items-center justify-between text-neutral-400 text-xs">
             <span>Best Games</span>
@@ -142,7 +142,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         <div
           onClick={() => onNavigate('categories')}
-          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-purple-500/40 hover:bg-neutral-900 transition-all"
+          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-purple-500/40 hover:bg-neutral-900 hover:-translate-y-0.5 transition-all gv-rise gv-d2"
         >
           <div className="flex items-center justify-between text-neutral-400 text-xs">
             <span>Categories</span>
@@ -156,7 +156,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         <div
           onClick={() => onNavigate('favorites')}
-          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-amber-500/40 hover:bg-neutral-900 transition-all"
+          className="cursor-pointer group rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 hover:border-amber-500/40 hover:bg-neutral-900 hover:-translate-y-0.5 transition-all gv-rise gv-d3"
         >
           <div className="flex items-center justify-between text-neutral-400 text-xs">
             <span>Starred</span>
@@ -190,7 +190,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* Tile 1: Best Games */}
           <div
             onClick={() => onNavigate('best-games')}
-            className="cursor-pointer group rounded-xl border border-yellow-500/30 bg-neutral-900/60 p-4 transition-all hover:border-yellow-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-yellow-500/5"
+            className="cursor-pointer group rounded-xl border border-yellow-500/30 bg-neutral-900/60 p-4 transition-all hover:border-yellow-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-yellow-500/5 hover:-translate-y-0.5 gv-rise"
           >
             <div className="flex items-center justify-between mb-2">
               <Trophy className="h-5 w-5 text-yellow-400 fill-yellow-400" />
@@ -207,7 +207,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* Tile 2: Best Websites */}
           <div
             onClick={() => onNavigate('best-websites')}
-            className="cursor-pointer group rounded-xl border border-amber-500/30 bg-neutral-900/60 p-4 transition-all hover:border-amber-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-amber-500/5"
+            className="cursor-pointer group rounded-xl border border-amber-500/30 bg-neutral-900/60 p-4 transition-all hover:border-amber-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-amber-500/5 hover:-translate-y-0.5 gv-rise gv-d1"
           >
             <div className="flex items-center justify-between mb-2">
               <Medal className="h-5 w-5 text-amber-400 fill-amber-400" />
@@ -228,7 +228,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               if (directCat) onSelectCategory(directCat.id);
               else onNavigate('all-sites');
             }}
-            className="cursor-pointer group rounded-xl border border-orange-500/30 bg-neutral-900/60 p-4 transition-all hover:border-orange-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-orange-500/5"
+            className="cursor-pointer group rounded-xl border border-orange-500/30 bg-neutral-900/60 p-4 transition-all hover:border-orange-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-orange-500/5 hover:-translate-y-0.5 gv-rise gv-d2"
           >
             <div className="flex items-center justify-between mb-2">
               <Gamepad2 className="h-5 w-5 text-orange-400" />
@@ -249,7 +249,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               if (mediaCat) onSelectCategory(mediaCat.id);
               else onNavigate('all-sites');
             }}
-            className="cursor-pointer group rounded-xl border border-purple-500/30 bg-neutral-900/60 p-4 transition-all hover:border-purple-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-purple-500/5"
+            className="cursor-pointer group rounded-xl border border-purple-500/30 bg-neutral-900/60 p-4 transition-all hover:border-purple-500/60 hover:bg-neutral-900 hover:shadow-lg hover:shadow-purple-500/5 hover:-translate-y-0.5 gv-rise gv-d3"
           >
             <div className="flex items-center justify-between mb-2">
               <Sparkles className="h-5 w-5 text-purple-400" />
@@ -283,13 +283,14 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-          {bestGames.slice(0, 6).map((site) => (
+          {bestGames.slice(0, 6).map((site, index) => (
             <a
               key={site.id}
               href={site.url}
               target={settings.openInNewTab ? '_blank' : '_self'}
               rel="noopener noreferrer"
-              className="group flex flex-col justify-between rounded-xl border border-neutral-800 bg-neutral-900/70 p-4 hover:border-orange-500/40 hover:bg-neutral-900 transition-all hover:shadow-md"
+              style={{ animationDelay: `${120 + index * 50}ms` }}
+              className="group flex flex-col justify-between rounded-xl border border-neutral-800 bg-neutral-900/70 p-4 hover:border-orange-500/40 hover:bg-neutral-900 transition-all hover:shadow-md hover:-translate-y-0.5 gv-rise"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 mb-2">

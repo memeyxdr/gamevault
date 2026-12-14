@@ -6,6 +6,16 @@ export const SETTINGS_STORAGE_KEY = 'gamevault_settings_v14';
 export const RAIL_LABELS_ON_BY_DEFAULT_KEY = 'gamevault_rail_labels_default_v16';
 // One-time marker: v1.6 made Phantom Purple the default accent
 export const PURPLE_ACCENT_DEFAULT_KEY = 'gamevault_purple_accent_default_v16';
+// One-time swap: the floating iPhone Duo rail now defaults to the left side
+export const DUO_RAIL_LEFT_DEFAULT_KEY = 'gamevault_duo_rail_left_default_v17';
+// One-time swap: Original Style is now the default navigation style
+export const ORIGINAL_RAIL_DEFAULT_KEY = 'gamevault_original_rail_default_v18';
+// One-time swap: snow now starts off, and the Christmas theme starts off until asked
+export const SNOW_OFF_BY_DEFAULT_KEY = 'gamevault_snow_off_default_v19';
+
+// The Christmas theme paints the app red and green, whatever accent is saved.
+export const CHRISTMAS_ACCENT_HEX = '#dc2626';
+export const CHRISTMAS_SECONDARY_HEX = '#16a34a';
 
 interface SettingsContextValue {
   settings: GameVaultSettings;
@@ -75,11 +85,44 @@ export const SettingsProvider: React.FC<{
         if (!NAV_POSITIONS.some((option) => option.id === restored.navPosition)) {
           restored.navPosition = DEFAULT_SETTINGS.navPosition;
         }
+        // An unknown navigation style from an older save falls back to the default
+        if (restored.railStyle !== 'duo' && restored.railStyle !== 'original') {
+          restored.railStyle = DEFAULT_SETTINGS.railStyle;
+        }
+        // Original Style is now the default; move a saved duo rail back once
+        try {
+          if (!localStorage.getItem(ORIGINAL_RAIL_DEFAULT_KEY)) {
+            restored.railStyle = 'original';
+            localStorage.setItem(ORIGINAL_RAIL_DEFAULT_KEY, 'true');
+          }
+        } catch {
+          // storage unavailable
+        }
+        // Snow now starts off, so a saved "on" turns off once
+        try {
+          if (!localStorage.getItem(SNOW_OFF_BY_DEFAULT_KEY)) {
+            restored.snowfall = false;
+            localStorage.setItem(SNOW_OFF_BY_DEFAULT_KEY, 'true');
+          }
+        } catch {
+          // storage unavailable
+        }
         // Saved settings predate the new default, so flip a stored "off" once
         try {
           if (!localStorage.getItem(RAIL_LABELS_ON_BY_DEFAULT_KEY)) {
             restored.showRailLabels = true;
             localStorage.setItem(RAIL_LABELS_ON_BY_DEFAULT_KEY, 'true');
+          }
+        } catch {
+          // storage unavailable
+        }
+        // The floating rail defaults to the left; move a saved right edge once
+        try {
+          if (!localStorage.getItem(DUO_RAIL_LEFT_DEFAULT_KEY)) {
+            if (restored.railStyle === 'duo') {
+              restored.navPosition = 'left';
+            }
+            localStorage.setItem(DUO_RAIL_LEFT_DEFAULT_KEY, 'true');
           }
         } catch {
           // storage unavailable
@@ -135,8 +178,12 @@ export const SettingsProvider: React.FC<{
     return settings.theme;
   }, [settings.theme, systemTheme]);
 
-  // Compute active accent hex
+  // Compute active accent hex. The Christmas theme forces red, with green as
+  // its partner color, so the two holiday colors hold for every preset.
   const currentAccentHex = useMemo(() => {
+    if (settings.christmasTheme) {
+      return CHRISTMAS_ACCENT_HEX;
+    }
     if (settings.accentPreset === 'custom') {
       const hex = settings.customAccentColor;
       if (/^#[0-9A-Fa-f]{6}$/.test(hex)) {
@@ -146,7 +193,7 @@ export const SettingsProvider: React.FC<{
     }
     const preset = ACCENT_PRESETS.find((p) => p.id === settings.accentPreset);
     return preset ? preset.hex : '#f97316';
-  }, [settings.accentPreset, settings.customAccentColor]);
+  }, [settings.christmasTheme, settings.accentPreset, settings.customAccentColor]);
 
   const { r, g, b } = useMemo(() => hexToRgb(currentAccentHex), [currentAccentHex]);
   const accentRgb = `${r}, ${g}, ${b}`;
@@ -171,6 +218,7 @@ export const SettingsProvider: React.FC<{
     root.style.setProperty('--gv-accent', currentAccentHex);
     root.style.setProperty('--gv-accent-rgb', accentRgb);
     root.style.setProperty('--gv-accent-contrast', accentContrast);
+    root.style.setProperty('--gv-season-green', CHRISTMAS_SECONDARY_HEX);
 
     // 3. Performance Mode
     if (settings.performanceMode) {
@@ -179,7 +227,10 @@ export const SettingsProvider: React.FC<{
       root.classList.remove('performance-mode');
     }
 
-    // 4. Accessibility: Reduce Motion
+    // 4. Seasonal theme (winter holiday decorations)
+    root.setAttribute('data-season', settings.christmasTheme ? 'christmas' : 'none');
+
+    // 5. Accessibility: Reduce Motion
     if (settings.reduceMotion) {
       root.classList.add('reduce-motion');
     } else {
@@ -192,6 +243,7 @@ export const SettingsProvider: React.FC<{
     accentContrast,
     settings.performanceMode,
     settings.reduceMotion,
+    settings.christmasTheme,
   ]);
 
   // Persist to localStorage

@@ -7,11 +7,14 @@ import {
   Trophy,
   Medal,
   Gamepad2,
+  Video,
+  Bot,
   Star,
   Settings,
 } from 'lucide-react';
 import { NavPosition, ViewMode } from '../types';
 import { useSettings } from '../context/SettingsContext';
+import { ChristmasTreeIcon } from './ChristmasTreeIcon';
 
 interface NavRailProps {
   currentView: ViewMode;
@@ -25,6 +28,8 @@ interface NavRailProps {
   onSearchClick?: () => void;
   /** Edge the navigation bar is docked to. Defaults to the left rail. */
   position?: NavPosition;
+  /** Opens the interactive Christmas tree. */
+  onOpenChristmasTree?: () => void;
 }
 
 interface NavRailItem {
@@ -48,6 +53,7 @@ export const NavRail: React.FC<NavRailProps> = ({
   onCloseMobile,
   onSearchClick,
   position = 'left',
+  onOpenChristmasTree,
 }) => {
   const { settings, currentAccentHex, accentRgb } = useSettings();
 
@@ -131,6 +137,24 @@ export const NavRail: React.FC<NavRailProps> = ({
       isActive: currentView === 'direct-games',
       count: null,
       description: 'Playable games inside GameVault',
+    },
+    {
+      id: 'videos',
+      label: 'Videos',
+      railLabel: 'Videos',
+      icon: Video,
+      isActive: currentView === 'videos',
+      count: null,
+      description: 'Watch videos from Bing video search',
+    },
+    {
+      id: 'ai-chat',
+      label: 'AI Chat',
+      railLabel: 'AI Chat',
+      icon: Bot,
+      isActive: currentView === 'ai-chat',
+      count: null,
+      description: 'Ask Copilot anything in a chat window',
     },
     {
       id: 'all-sites',
@@ -267,6 +291,30 @@ export const NavRail: React.FC<NavRailProps> = ({
     );
   };
 
+  const renderChristmasTreeButton = () => (
+    <button
+      type="button"
+      onClick={() => {
+        onOpenChristmasTree?.();
+        if (onCloseMobile) onCloseMobile();
+      }}
+      onMouseEnter={(e) =>
+        showTooltip(e, {
+          title: 'Christmas Tree',
+          description: 'Decorate your own glowing tree',
+        })
+      }
+      onMouseLeave={hideTooltip}
+      aria-label="Christmas Tree"
+      title="Christmas Tree"
+      className={`relative flex shrink-0 items-center justify-center rounded-xl border transition-all duration-150 cursor-pointer border-emerald-800/60 bg-emerald-950/40 text-emerald-200 hover:border-emerald-500/70 hover:bg-emerald-900/50 hover:text-white ${itemShape}`}
+    >
+      <ChristmasTreeIcon className="h-5 w-5 shrink-0" />
+
+      {labelsOn && <span className={labelClass}>Tree</span>}
+    </button>
+  );
+
   const renderSettingsButton = () => (
     <button
       type="button"
@@ -380,6 +428,12 @@ export const NavRail: React.FC<NavRailProps> = ({
         <div
           className={`flex shrink-0 flex-col items-center gap-2 w-full ${settings.compactRail ? 'px-1' : 'px-2'} pt-3 border-t border-neutral-900`}
         >
+          {onOpenChristmasTree && (
+            <div className="relative group flex items-center justify-center w-full">
+              {renderChristmasTreeButton()}
+            </div>
+          )}
+
           <div className="relative group flex items-center justify-center w-full">
             {renderSettingsButton()}
           </div>

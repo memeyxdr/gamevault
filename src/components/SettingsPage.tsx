@@ -26,23 +26,39 @@ import {
   HardDrive,
   Copy,
   EyeOff,
+  TreePine,
+  Snowflake,
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { useIsWideViewport } from '../hooks/useMediaQuery';
-import { ACCENT_PRESETS, AccentPreset, ThemeMode, DisplayDensity, NavPosition, NAV_POSITIONS } from '../types';
+import {
+  ACCENT_PRESETS,
+  AccentPreset,
+  ThemeMode,
+  DisplayDensity,
+  NavPosition,
+  NAV_POSITIONS,
+  RAIL_STYLES,
+  RailStyle,
+} from '../types';
 import { DEFAULT_CLOAK_TITLE } from '../utils/cloak';
 
 const ERROR_REPORT_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSel_qnMs80ZZIFoIgV-VqPEvOd6ZDZjtbr-32cb9KHXrVuCqw/viewform?usp=dialog';
 export const GAME_SUGGESTION_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSdhulN_Qrg7223ug-iI4J3KmN5nJSepxTMDyFNSov4IE4xH8A/viewform?usp=dialog';
-const APP_VERSION = 'v1.7';
+const APP_VERSION = 'v1.8';
 
 const NAV_POSITION_ICONS: Record<NavPosition, React.ComponentType<{ className?: string }>> = {
   left: PanelLeft,
   right: PanelRight,
   top: PanelTop,
   bottom: PanelBottom,
+};
+
+const RAIL_STYLE_ICONS: Record<RailStyle, React.ComponentType<{ className?: string }>> = {
+  duo: PanelRight,
+  original: PanelLeft,
 };
 
 // One-click tab names that look like ordinary school/work pages
@@ -81,6 +97,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     isWideViewport || position === 'left' || position === 'top';
   const activeNavPosition: NavPosition =
     isWideViewport || settings.navPosition === 'top' ? settings.navPosition : 'left';
+  // The floating rail sits on the left below the lg breakpoint, whatever is saved
+  const duoSide: 'left' | 'right' =
+    isWideViewport && settings.navPosition === 'right' ? 'right' : 'left';
 
   // Modals for confirmations
   const [showResetSettingsModal, setShowResetSettingsModal] = useState(false);
@@ -203,6 +222,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       `Reduce Motion: ${settings.reduceMotion ? 'on' : 'off'}`,              `Compact Rail: ${settings.compactRail ? 'on' : 'off'}`,
               `Rail Labels: ${settings.showRailLabels ? 'on' : 'off'}`,
               `Navigation Bar: ${settings.navPosition}`,
+              `Navigation Style: ${settings.railStyle === 'duo' ? 'iPhone Duo' : 'Original'}`,
+              `Christmas Theme: ${settings.christmasTheme ? 'on' : 'off'}`,
+              `Snowfall: ${settings.snowfall ? 'on' : 'off'}`,
 
       `Default Layout: ${settings.defaultView === 'grid' ? 'blocks (grid)' : 'compact (list)'}`,
       `Links Open In: ${settings.openInNewTab ? 'new tab' : 'same tab'}`,
@@ -401,6 +423,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <p className="text-xs text-neutral-400 mt-0.5">
                 Select a preset color or specify a custom color code for buttons, badges, and focus rings.
               </p>
+              {settings.christmasTheme && (
+                <p className="mt-1.5 flex items-start gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs text-red-200">
+                  <TreePine className="h-3.5 w-3.5 shrink-0 mt-0.5 text-red-400" />
+                  <span>
+                    The Christmas theme uses red and green. Turn Christmas off above to use your
+                    own accent color.
+                  </span>
+                </p>
+              )}
             </div>
 
             {/* Presets */}
@@ -417,7 +448,15 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                         customAccentColor: preset.hex,
                       })
                     }
-                    className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                    disabled={settings.christmasTheme}
+                    title={
+                      settings.christmasTheme
+                        ? 'The Christmas theme uses red and green'
+                        : `Use ${preset.name}`
+                    }
+                    className={`flex items-center gap-2 p-2 rounded-xl border text-left transition-all ${
+                      settings.christmasTheme ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                    } ${
                       isSelected
                         ? 'bg-neutral-900 shadow-md ring-1'
                         : 'border-neutral-800 bg-neutral-950/40 hover:border-neutral-700'
@@ -452,7 +491,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     id="accent-color-picker"
                     value={currentAccentHex}
                     onChange={handleCustomColorPicker}
-                    className="h-8 w-10 rounded cursor-pointer border-0 bg-transparent p-0"
+                    disabled={settings.christmasTheme}
+                    className="h-8 w-10 rounded cursor-pointer border-0 bg-transparent p-0 disabled:opacity-50 disabled:cursor-not-allowed"
                     title="Choose custom accent color"
                   />
                 </div>
@@ -464,6 +504,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     type="text"
                     value={customHexInput}
                     onChange={handleCustomHexChange}
+                    disabled={settings.christmasTheme}
                     onBlur={() => {
                       if (hexError) {
                         setCustomHexInput(settings.customAccentColor || '#f97316');
@@ -524,6 +565,87 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
 
             {hexError && <p className="text-xs text-red-400 mt-1">{hexError}</p>}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Christmas Section */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <TreePine className="h-4 w-4" style={{ color: currentAccentHex }} />
+          <h2 className="text-sm sm:text-base font-semibold text-white font-mono uppercase tracking-wider">
+            Christmas
+          </h2>
+        </div>
+
+        <div className="rounded-2xl border border-neutral-800 bg-neutral-900/50 p-5 sm:p-6 space-y-5 shadow-sm">
+          {/* Christmas Theme Switch */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-xl">
+              <span className="text-xs sm:text-sm font-semibold text-neutral-200 block">
+                Christmas Theme
+              </span>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Uses red and green for the accents, the screen edges and the top bar. Secondary
+                text gets brighter so it stays easy to read. Turn it off to go back to your own
+                accent color.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.christmasTheme}
+              aria-label="Christmas Theme"
+              onClick={() => updateSettings({ christmasTheme: !settings.christmasTheme })}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                settings.christmasTheme ? 'bg-emerald-500' : 'bg-neutral-800'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                  settings.christmasTheme ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
+          <div className="h-px bg-neutral-800/80" />
+
+          {/* Snowfall Switch */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-xl">
+              <div className="flex items-center gap-2">
+                <Snowflake className="h-3.5 w-3.5 text-sky-300" />
+                <span className="text-xs sm:text-sm font-semibold text-neutral-200">
+                  Snowfall
+                </span>
+              </div>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Makes white dots fall across the screen. The dots never block clicks, so the app
+                works the same with them on. Snow is paused while Reduce Motion or Performance
+                Mode is on.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.snowfall}
+              aria-label="Snowfall"
+              onClick={() => updateSettings({ snowfall: !settings.snowfall })}
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                settings.snowfall ? 'bg-emerald-500' : 'bg-neutral-800'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
+                  settings.snowfall ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
           </div>
         </div>
       </section>
@@ -606,6 +728,124 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
 
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900/50 p-5 sm:p-6 space-y-4 shadow-sm">
+          {/* Navigation Appearance */}
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs sm:text-sm font-semibold text-neutral-200 block">
+                Navigation Appearance
+              </label>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Switch between the floating iPhone Duo rail and the classic GameVault navigation.
+                The change applies at once, with no reload.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {RAIL_STYLES.map((option) => {
+                const Icon = RAIL_STYLE_ICONS[option.id];
+                const isSelected = settings.railStyle === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => updateSettings({ railStyle: option.id })}
+                    className={`flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'border-white/60 bg-neutral-900 shadow-md ring-1 ring-white/20'
+                        : 'border-neutral-800 bg-neutral-950/40 hover:border-neutral-700'
+                    }`}
+                  >
+                    <div
+                      className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-800 bg-neutral-950 text-neutral-300 shrink-0"
+                      style={isSelected ? { color: currentAccentHex } : {}}
+                    >
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs sm:text-sm font-semibold text-white">
+                          {option.label}
+                        </span>
+                        {isSelected && (
+                          <Check className="h-4 w-4 shrink-0" style={{ color: currentAccentHex }} />
+                        )}
+                      </div>
+                      <p className="text-[11px] text-neutral-400 mt-0.5 leading-snug">
+                        {option.description}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="h-px bg-neutral-800/80" />
+
+          {/* Floating rail position: Left or Right, only where both sides fit */}
+          {settings.railStyle === 'duo' && (
+            <>
+              <div className="space-y-3">
+                <div>
+                  <label className="text-xs sm:text-sm font-semibold text-neutral-200 block">
+                    Floating Rail Position
+                  </label>
+                  <p className="text-xs text-neutral-400 mt-0.5">
+                    Choose which side the iPhone Duo rail floats along. Widen the window past
+                    1024px to change it.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {(['left', 'right'] as const).map((side) => {
+                    const Icon = side === 'left' ? PanelLeft : PanelRight;
+                    const isSideSelected = duoSide === side;
+                    return (
+                      <button
+                        key={side}
+                        type="button"
+                        disabled={!isWideViewport}
+                        aria-pressed={isSideSelected}
+                        onClick={() => updateSettings({ navPosition: side })}
+                        className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all ${
+                          isSideSelected
+                            ? 'border-white/60 bg-neutral-900 shadow-md ring-1 ring-white/20'
+                            : 'border-neutral-800 bg-neutral-950/40 hover:border-neutral-700'
+                        } ${isWideViewport ? 'cursor-pointer' : 'opacity-40 cursor-not-allowed'}`}
+                      >
+                        <div
+                          className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-800 bg-neutral-950 text-neutral-300 shrink-0"
+                          style={isSideSelected ? { color: currentAccentHex } : {}}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <span className="flex-1 text-xs sm:text-sm font-semibold text-white capitalize">
+                          {side}
+                        </span>
+                        {isSideSelected && (
+                          <Check className="h-4 w-4 shrink-0" style={{ color: currentAccentHex }} />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {!isWideViewport && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
+                    <Monitor className="h-4 w-4 shrink-0 mt-0.5" style={{ color: currentAccentHex }} />
+                    <p className="text-[11px] text-neutral-400 leading-relaxed">
+                      This screen is too small to move the rail. It floats on the left until the
+                      window is wider than 1024px.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="h-px bg-neutral-800/80" />
+            </>
+          )}
+
           <div className="space-y-3">
             <div>
               <label className="text-xs sm:text-sm font-semibold text-neutral-200 block">
@@ -620,7 +860,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {NAV_POSITIONS.map((option) => {
                 const Icon = NAV_POSITION_ICONS[option.id];
-                const isAvailable = isNavOptionAvailable(option.id);
+                const isAvailable =
+                  isNavOptionAvailable(option.id) && settings.railStyle === 'original';
                 const isSelected = activeNavPosition === option.id;
                 return (
                   <button
@@ -658,6 +899,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 );
               })}
             </div>
+
+            {settings.railStyle === 'duo' && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
+                <Info className="h-4 w-4 shrink-0 mt-0.5" style={{ color: currentAccentHex }} />
+                <p className="text-[11px] text-neutral-400 leading-relaxed">
+                  These edges apply to Original Style only. iPhone Duo Style floats on the Left or
+                  Right side above.
+                </p>
+              </div>
+            )}
 
             {!isWideViewport && (
               <div className="flex items-start gap-2.5 rounded-xl border border-neutral-800 bg-neutral-950/60 p-3">
@@ -1078,6 +1329,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               { label: 'Reduce Motion', value: settings.reduceMotion ? 'On' : 'Off' },
               { label: 'Compact Rail', value: settings.compactRail ? 'On' : 'Off' },
               { label: 'Rail Labels', value: settings.showRailLabels ? 'On' : 'Off' },
+              {
+                label: 'Navigation Style',
+                value:
+                  RAIL_STYLES.find((option) => option.id === settings.railStyle)?.label ??
+                  'iPhone Duo Style',
+              },
               {
                 label: 'Navigation Bar',
                 value:

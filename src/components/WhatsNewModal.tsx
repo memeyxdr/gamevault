@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, EyeOff, Move, Unplug, Star } from 'lucide-react';
+import { X, ArrowRight, Video, Sparkles, BellOff, Maximize2, PanelTop, Loader, Tag, Smartphone, Bot, TreePine } from 'lucide-react';
 
 interface WhatsNewModalProps {
   isOpen: boolean;
@@ -7,9 +7,9 @@ interface WhatsNewModalProps {
 }
 
 // Bumped when the notes change so the updated changelog is shown once more
-export const WHATS_NEW_STORAGE_KEY = 'gamevault_seen_v1_7_starred_games';
+export const WHATS_NEW_STORAGE_KEY = 'gamevault_seen_v1_8_ai_chat';
 
-type ChangeKind = 'fix' | 'improvement';
+type ChangeKind = 'fix' | 'improvement' | 'animation';
 
 interface ChangelogEntry {
   kind: ChangeKind;
@@ -17,103 +17,149 @@ interface ChangelogEntry {
   detail: string;
   /** Headline changes render as full banner cards at the top of the modal */
   featured?: boolean;
-  icon?: 'cloak' | 'nav' | 'removed' | 'star';
+  icon?:
+    | 'video'
+    | 'sparkles'
+    | 'bell-off'
+    | 'fullscreen'
+    | 'toolbar'
+    | 'loading'
+    | 'tag'
+    | 'duo'
+    | 'bot';
   badge?: string;
   bullets?: string[];
 }
 
 // Everything shipped in this build. Rendered grouped and sorted by kind below.
-const V1_7_CHANGES: ChangelogEntry[] = [
+const V1_8_CHANGES: ChangelogEntry[] = [
   {
     kind: 'improvement',
-    title: 'Starred now holds your games too',
+    title: 'AI Chat has a place in the navigation',
     detail:
-      'Starred lists the games you star in Direct Games alongside the sites you star in the directory, and the counter in the navigation bar counts both.',
+      'A new AI Chat button with a robot head icon opens a chat window inside GameVault, so you do not need a second tab.',
     featured: true,
-    icon: 'star',
+    icon: 'bot',
     badge: 'New',
     bullets: [
-      'Star a game in Direct Games and it shows up on the Starred page under Starred Direct Games — no second bookmark to keep in sync.',
-      'Click a starred game to jump straight into it: it opens in Direct Games and starts loading.',
-      'Unstar it from either place and it disappears from both, because the Starred page and the library read the same list.',
+      'Find it in the navigation bar next to Videos, in both iPhone Duo Style and Original Style.',
+      'It opens Copilot search from Bing inside the app frame.',
+      'A reload button restarts the chat page, and New tab opens it in its own tab if a page will not load inside the frame.',
+      'The chat page uses the full window space and stops beside the floating rail, like the Videos page.',
+      'Its icon and loading state use your GameVault accent color.',
     ],
   },
   {
     kind: 'improvement',
-    title: 'Disguise the browser tab as a school page',
-    detail: 'GameVault can now rename its own tab from Settings → Tab Cloaking.',
+    title: 'New iPhone Duo navigation',
+    detail:
+      'The navigation can now look like iPhone Duo: a floating rail of round icon buttons over a frosted glass pill. It sits on top of the page, so the page stays clean.',
     featured: true,
-    icon: 'cloak',
+    icon: 'duo',
     badge: 'New',
     bullets: [
-      'Pick a preset — Google Classroom, Google Docs, Google Sheets, Khan Academy or New Tab — or type any name up to 80 characters.',
-      'Only the tab label changes. The address bar, URL, browser history, favicon and every saved link stay exactly as they are.',
-      'The disguise is applied from page load, even on the lockscreen, and remembered on this device.',
+      'Change it in Settings, under Navigation Appearance. Choose iPhone Duo Style or Original Style. The change applies at once, with no reload.',
+      'The rail floats on the left by default. On a window wider than 1024px you can move it to the right, in Settings, under Floating Rail Position.',
+      'On a small screen the rail stays on the left and the position buttons are turned off, because the right side does not have room.',
+      'The rail always shows all the same pages as before: Search, Home, Categories, Direct Games, Videos, All Sites, Best Games, Best Websites, Favorites and Settings. No page is missing.',
+      'The open page gets a filled circle in your GameVault accent color. The count dots and the focus ring use the same color, so a new accent color shows at once.',
+      'Icons that belong together sit in groups, with a short line between them. Hover an icon to see its name. The name opens on the side away from the screen edge.',
+      'No clock is on the rail, unlike the iPhone Duo reference picture.',
+      'Your choice is saved on this device, so the rail stays as you set it after a reload.',
     ],
   },
   {
-    kind: 'improvement',
-    title: 'Tab cloaking has its own Settings section',
+    kind: 'animation',
+    title: 'The app now moves, quietly',
+    icon: 'sparkles',
     detail:
-      'Settings → Tab Cloaking holds the on/off switch, the tab name field, preset chips and a live preview of how the tab will read, tagged Cloak active or Cloak off. A Tab Cloak line was also added to the configuration readout and the diagnostics export.',
+      'Pages, cards and lists rise in gently when they open, accent highlights breathe slowly, and background glows drift. Nothing flashes or jumps, so reading stays easy.',
+    bullets: [
+      'Motion is small and slow: short fade-and-rise steps, a soft breathing glow on accent pills, and long slow movement in the background glows.',
+      'Items appear one after another in a short stagger, so a list does not arrive all at once.',
+      'Every animation stops when you turn on Reduce Motion in Settings or when you turn on Performance Mode.',
+      'This changelog window uses the same motion: the version tag breathes, the glows drift, and the cards rise in order.',
+    ],
+  },
+  {
+    kind: 'fix',
+    title: 'The Next Update banner is gone',
+    icon: 'bell-off',
+    detail:
+      'The Next Update pill in the top bar and its pop-up are removed, so the header has less clutter. This changelog takes their place.',
   },
   {
     kind: 'improvement',
-    title: 'Cloaking restores the real tab name when switched off',
+    title: 'Videos now lives in the navigation bar',
     detail:
-      'The original GameVault title is captured the first time cloaking applies, so flipping the switch off or clearing the name brings back “GameVault - Game Sites Directory” immediately.',
-  },
-  {
-    kind: 'improvement',
-    title: 'Tab cloaking is name-only — custom tab icons are gone',
-    detail:
-      'Icon uploads were removed entirely: cloaking no longer touches the favicon, and no icon data is stored. Any icon left in an older save is cleaned out the next time settings load.',
-  },
-  {
-    kind: 'improvement',
-    title: 'Version labels now read v1.7',
-    detail:
-      'Navbar badge, hero version pill, sidebar release-notes shortcut, Settings version line and this changelog header all read v1.7.',
-  },
-  {
-    kind: 'improvement',
-    title: 'Navigation placement bar',
-    detail:
-      'A new navigation placement bar has been implemented, allowing you to change left, right, top, or bottom.',
+      'GameVault has a Videos page, opened from the new Videos icon in the navigation bar — one click and you are watching instead of searching.',
     featured: true,
-    icon: 'nav',
+    icon: 'video',
     badge: 'New',
     bullets: [
-      'Pick the dock in Settings → Navigation: a vertical rail on the left or right, or a horizontal bar on the top or bottom.',
-      'The navigation bar moves instantly and the choice is remembered on this device.',
-      'Available on screens 1024px and wider, where the bar can stay on screen — smaller screens keep the menu behind the header button.',
+      'The Videos item sits with the rest of the navigation and works in every dock position: left rail, right rail, or the horizontal bar on the top or bottom edge.',
+      'It opens a video search page inside GameVault instead of sending you off to another site in another tab.',
+      'The item is also in the mobile drawer, so on smaller screens it is one tap away behind the menu button.',
     ],
   },
   {
     kind: 'improvement',
-    title: 'In-site browser removed',
-    detail: 'The in-site browser has been removed — it might come back in the future.',
+    title: 'The video page takes the whole view space',
+    detail:
+      'Videos uses the full-bleed layout, so the video frame runs edge to edge with no page padding around it.',
     featured: true,
-    icon: 'removed',
-    badge: 'Removed',
+    icon: 'fullscreen',
+    badge: 'New',
     bullets: [
-      'I could not figure out how to fix it, and a browser button that does not work is useless dead code.',
-      'The Browser quick-action in the header, the rail item and the per-site In-Site buttons are all gone.',
-      'Every site in the directory still opens normally in your own browser through the Open Link buttons.',
+      'The main area drops its padding and max-width for Videos, the same way Direct Games hands over the whole screen while a game is running.',
+      'The frame is full height and full width of the main area, and it resizes with the window and with the navigation dock.',
+      'Leaving Videos puts the normal page padding back for every other page.',
     ],
+  },
+  {
+    kind: 'improvement',
+    title: 'Video toolbar without a visible address',
+    icon: 'toolbar',
+    detail:
+      'The Videos page has a compact toolbar with the video icon and title, a reload button and a New tab shortcut. The address of the video page is never printed on screen.',
+  },
+  {
+    kind: 'improvement',
+    title: 'Loading state while the videos page opens',
+    icon: 'loading',
+    detail:
+      'A pulsing video icon with “Loading videos…” covers the frame until the page finishes loading, then clears itself.',
+  },
+  {
+    kind: 'improvement',
+    title: 'Version labels now read v1.8',
+    icon: 'tag',
+    detail:
+      'Navbar badge, hero version pill, sidebar release-notes shortcut, Settings version line and this changelog header all read v1.8.',
   },
 ];
 
 const CHANGE_GROUPS: Record<ChangeKind, { title: string; labelClass: string; dotClass: string }> = {
+  animation: { title: 'Animations Added', labelClass: 'text-orange-400', dotClass: 'bg-orange-400' },
   fix: { title: 'Bug Fixes', labelClass: 'text-amber-400', dotClass: 'bg-amber-400' },
   improvement: { title: 'Improvements', labelClass: 'text-orange-400', dotClass: 'bg-orange-400' },
 };
 
-const CHANGE_ORDER: ChangeKind[] = ['fix', 'improvement'];
+const CHANGE_ORDER: ChangeKind[] = ['animation', 'fix', 'improvement'];
 
-const HIGHLIGHT_ICONS = { cloak: EyeOff, nav: Move, removed: Unplug, star: Star } as const;
+const ENTRY_ICONS = {
+  video: Video,
+  sparkles: Sparkles,
+  'bell-off': BellOff,
+  fullscreen: Maximize2,
+  toolbar: PanelTop,
+  loading: Loader,
+  tag: Tag,
+  duo: Smartphone,
+  bot: Bot,
+} as const;
 
-const FEATURED_CHANGES = V1_7_CHANGES.filter((entry) => entry.featured);
+const FEATURED_CHANGES = V1_8_CHANGES.filter((entry) => entry.featured);
 
 export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose }) => {
   const [isClosing, setIsClosing] = useState(false);
@@ -179,19 +225,28 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose })
         onClick={(e) => e.stopPropagation()}
       >
         {/* Background glow effects */}
-        <div className="absolute -top-24 -right-24 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 h-48 w-48 rounded-full bg-purple-600/15 blur-3xl pointer-events-none" />
+        <div className="gv-drift absolute -top-24 -right-24 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl pointer-events-none" />
+        <div className="gv-drift-slow absolute -bottom-24 -left-24 h-48 w-48 rounded-full bg-purple-600/15 blur-3xl pointer-events-none" />
+
+        {/* Merry Christmas banner */}
+        <div className="gv-rise relative z-10 shrink-0 flex items-center justify-center gap-2 bg-gradient-to-r from-red-700 via-red-600 to-emerald-700 px-4 py-2.5 text-center">
+          <TreePine className="h-4 w-4 shrink-0 text-white" />
+          <span className="text-xs sm:text-sm font-extrabold tracking-wide text-white font-mono uppercase">
+            Merry Christmas
+          </span>
+          <TreePine className="h-4 w-4 shrink-0 text-white" />
+        </div>
 
         {/* Top Header - Fixed & Pinned */}
         <div className="flex items-start justify-between gap-4 p-5 sm:p-6 pb-3 border-b border-neutral-800/70 shrink-0 relative z-10">
-          <div className="space-y-1.5">
+          <div className="gv-rise space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <div className="inline-flex items-center rounded-full border border-orange-500/40 bg-orange-500/10 px-2.5 py-0.5 text-xs font-mono font-medium text-orange-400">
-                <span>v1.7</span>
+              <div className="gv-breathe inline-flex items-center rounded-full border border-orange-500/40 bg-orange-500/10 px-2.5 py-0.5 text-xs font-mono font-medium text-orange-400">
+                <span>v1.8</span>
               </div>
             </div>
             <h2 id="whats-new-title" className="text-xl sm:text-2xl font-extrabold tracking-tight text-white font-mono flex items-center gap-2">
-              <span>What's new in v1.7</span>
+              <span>What's new in v1.8</span>
             </h2>
           </div>
 
@@ -210,17 +265,17 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose })
           {/* Highlights — headline changes get banner treatment */}
           {FEATURED_CHANGES.length > 0 && (
             <div className="space-y-2">
-              <div className="text-xs font-mono font-semibold uppercase tracking-wider text-orange-400">
+              <div className="gv-rise gv-d1 text-xs font-mono font-semibold uppercase tracking-wider text-orange-400">
                 Highlights
                 <span className="ml-1.5 text-neutral-500">({FEATURED_CHANGES.length})</span>
               </div>
 
-              {FEATURED_CHANGES.map((entry) => {
-                const Icon = HIGHLIGHT_ICONS[entry.icon ?? 'cloak'];
+              {FEATURED_CHANGES.map((entry, index) => {
+                const Icon = ENTRY_ICONS[entry.icon ?? 'video'];
                 return (
                   <div
                     key={entry.title}
-                    className="rounded-xl border border-orange-500/40 bg-neutral-950/80 p-3.5"
+                    className={`gv-rise ${index % 2 === 0 ? 'gv-d2' : 'gv-d3'} rounded-xl border border-orange-500/40 bg-neutral-950/80 p-3.5`}
                   >
                     <div className="flex items-start gap-3">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-orange-500/40 bg-orange-500/15 text-orange-400">
@@ -252,31 +307,38 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose })
           )}
 
           {/* Changelog — grouped and sorted by kind */}
-          {CHANGE_ORDER.map((kind) => {
-            const items = V1_7_CHANGES.filter((entry) => entry.kind === kind && !entry.featured);
+          {CHANGE_ORDER.map((kind, groupIndex) => {
+            const items = V1_8_CHANGES.filter((entry) => entry.kind === kind && !entry.featured);
             if (items.length === 0) return null;
             const group = CHANGE_GROUPS[kind];
 
             return (
               <div key={kind} className="space-y-2">
-                <div className={`text-xs font-mono font-semibold uppercase tracking-wider ${group.labelClass}`}>
+                <div className={`gv-rise ${groupIndex === 0 ? 'gv-d4' : 'gv-d5'} text-xs font-mono font-semibold uppercase tracking-wider ${group.labelClass}`}>
                   {group.title}
                   <span className="ml-1.5 text-neutral-500">({items.length})</span>
                 </div>
 
                 <div className="space-y-1.5">
-                  {items.map((entry) => (
+                  {items.map((entry, itemIndex) => {
+                    const Icon = entry.icon ? ENTRY_ICONS[entry.icon] : null;
+                    return (
                     <div
                       key={entry.title}
-                      className="rounded-lg border border-neutral-800 bg-neutral-950/50 p-2.5 flex items-start gap-2.5"
+                      className={`gv-rise ${itemIndex === 0 ? 'gv-d5' : 'gv-d6'} rounded-lg border border-neutral-800 bg-neutral-950/50 p-2.5 flex items-start gap-2.5`}
                     >
-                      <div className={`h-2 w-2 rounded-full mt-1.5 shrink-0 ${group.dotClass}`} />
+                      {Icon ? (
+                        <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${group.labelClass}`} />
+                      ) : (
+                        <div className={`h-2 w-2 rounded-full mt-1.5 shrink-0 ${group.dotClass}`} />
+                      )}
                       <div>
                         <div className="text-xs font-semibold text-neutral-200">{entry.title}</div>
                         <div className="text-[11px] text-neutral-400 leading-tight">{entry.detail}</div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -284,7 +346,7 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose })
         </div>
 
         {/* Footer Actions - Pinned */}
-        <div className="p-4 sm:p-5 pt-3 border-t border-neutral-800/70 bg-neutral-900/95 space-y-2 shrink-0 relative z-10">
+        <div className="gv-rise gv-d6 p-4 sm:p-5 pt-3 border-t border-neutral-800/70 bg-neutral-900/95 space-y-2 shrink-0 relative z-10">
           <button
             type="button"
             onClick={handleDismiss}

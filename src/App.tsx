@@ -9,6 +9,7 @@ import { Category, GameSiteLink, NavPosition, ViewMode } from './types';
 import { INITIAL_CATEGORIES, INITIAL_SITE_LINKS } from './data/initialCategories';
 import { Navbar } from './components/Navbar';
 import { NavRail } from './components/NavRail';
+import { DuoNavRail } from './components/DuoNavRail';
 import { Sidebar } from './components/Sidebar';
 import { CategoriesOverview } from './components/CategoriesOverview';
 import { CategoryDetail } from './components/CategoryDetail';
@@ -27,6 +28,14 @@ import {
   readDirectFavorites,
 } from './components/DirectGamesPage';
 import { StarredDirectGames } from './components/StarredDirectGames';
+import { VideosPage } from './components/VideosPage';
+import { CopilotPage } from './components/CopilotPage';
+import { ChristmasDecor } from './components/ChristmasDecor';
+import { ChristmasTreeModal } from './components/ChristmasTreeModal';
+import {
+  ChristmasPromptModal,
+  CHRISTMAS_PROMPT_STORAGE_KEY,
+} from './components/ChristmasPromptModal';
 import { SettingsProvider, useSettings } from './context/SettingsContext';
 import { CloakController } from './components/CloakController';
 import { useIsWideViewport } from './hooks/useMediaQuery';
@@ -38,7 +47,7 @@ const STORAGE_KEYS = {
 };
 
 function VaultApp() {
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
 
   // Below the lg breakpoint only the left rail and the top bar can stay on
   // screen. Any other docked edge falls back to the left drawer there.
@@ -48,10 +57,20 @@ function VaultApp() {
     : settings.navPosition === 'top'
       ? 'top'
       : 'left';
+  // The floating iPhone-duo rail is always on screen, so it replaces any docked bar.
+  const isDuoRail = settings.railStyle === 'duo';
+  // The floating rail follows the bar's edge choice on wide screens. Small
+  // screens keep it on the left, where it has room to float.
+  const duoSide: 'left' | 'right' = isWideViewport && settings.navPosition === 'right' ? 'right' : 'left';
   // Passcode gate state: strictly ephemeral (resets on refresh)
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [showUnlockToast, setShowUnlockToast] = useState(false);
   const [showWhatsNewModal, setShowWhatsNewModal] = useState(false);
+  // First-unlock question: does this person want the Christmas theme?
+  const [showChristmasPrompt, setShowChristmasPrompt] = useState(false);
+  // Interactive tree: a seasonal extra, kept apart from the pages and routes
+  const [showChristmasTree, setShowChristmasTree] = useState(false);
+  const [christmasPromptPending, setChristmasPromptPending] = useState(false);
   const [randomGameToast, setRandomGameToast] = useState<{
     name: string;
     url: string;
@@ -164,7 +183,7 @@ function VaultApp() {
   const [sidebarSearchQuery, setSidebarSearchQuery] = useState('');
   const [directorySearchQuery, setDirectorySearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  // True while a Direct Games title is running: the main area drops its padding so the game fills it edge to edge
+  // True while a Direct Games title is running, or while Videos is open: the main area drops its padding so the content fills it edge to edge
   const [isDirectGamePlaying, setIsDirectGamePlaying] = useState(false);
 
   // Quick return detection: if a user returns to GameVault within 5 seconds after opening a link
@@ -326,10 +345,13 @@ function VaultApp() {
   const handleSelectCategory = (categoryId: string) => {
     setSelectedCategoryId(categoryId);
     setCurrentView('category-detail');
+    // A nav press always leaves the Christmas tree and shows the page
+    setShowChristmasTree(false);
   };
 
   const handleNavigate = (view: ViewMode) => {
     setCurrentView(view);
+    setShowChristmasTree(false);
     if (view !== 'category-detail') {
       setSelectedCategoryId(null);
     }
@@ -386,12 +408,41 @@ function VaultApp() {
     } catch {
       setShowWhatsNewModal(true);
     }
+
+    // Ask about the Christmas theme once, for anyone who has not answered yet
+    try {
+      const hasChosenChristmas = localStorage.getItem(CHRISTMAS_PROMPT_STORAGE_KEY);
+      if (!hasChosenChristmas) {
+        setChristmasPromptPending(true);
+      }
+    } catch {
+      // storage unavailable: skip the question
+    }
+  };
+
+  // The Christmas question waits until the What's New card is closed
+  useEffect(() => {
+    if (!christmasPromptPending || showWhatsNewModal || showChristmasPrompt) return;
+    setShowChristmasPrompt(true);
+  }, [christmasPromptPending, showWhatsNewModal, showChristmasPrompt]);
+
+  const handleChristmasChoice = (enabled: boolean) => {
+    setShowChristmasPrompt(false);
+    setChristmasPromptPending(false);
+    updateSettings({ christmasTheme: enabled });
+    try {
+      localStorage.setItem(CHRISTMAS_PROMPT_STORAGE_KEY, enabled ? 'on' : 'off');
+    } catch {
+      // storage unavailable
+    }
   };
 
   const handleLock = () => {
     setIsUnlocked(false);
     setShowUnlockToast(false);
     setShowWhatsNewModal(false);
+    setShowChristmasPrompt(false);
+    setChristmasPromptPending(false);
     setRandomGameToast(null);
   };
 
@@ -469,7 +520,12 @@ function VaultApp() {
     });
   };
 
+  // Views that own the whole main area without the usual page padding
+  const isFullBleedView =
+    isDirectGamePlaying || currentView === 'videos' || currentView === 'ai-chat' || showChristmasTree;
+
   const handleRailSearchClick = () => {
+    setShowChristmasTree(false);
     if (
       currentView !== 'all-sites' &&
       currentView !== 'best-games' &&
@@ -502,6 +558,22 @@ function VaultApp() {
       isOpenOnMobile={mobileMenuOpen}
       onCloseMobile={() => setMobileMenuOpen(false)}
       onSearchClick={handleRailSearchClick}
+      onOpenChristmasTree={() => setShowChristmasTree((open) => !open)}
+    />
+  );
+
+  // One floating rail for the iPhone-duo style, sharing the same handlers.
+  const renderDuoRail = () => (
+    <DuoNavRail
+      currentView={currentView}
+      onNavigate={handleNavigate}
+      totalSites={sites.length}
+      bestGamesCount={bestGamesCount}
+      bestWebsitesCount={bestWebsitesCount}
+      favoriteSitesCount={starredCount}
+      onSearchClick={handleRailSearchClick}
+      side={duoSide}
+      onOpenChristmasTree={() => setShowChristmasTree((open) => !open)}
     />
   );
 
@@ -516,7 +588,7 @@ function VaultApp() {
       <Navbar
         mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
-        showMobileMenuButton={navPosition !== 'top'}
+        showMobileMenuButton={!isDuoRail && navPosition !== 'top'}
         totalSites={sites.length}
         onLockVault={handleLock}
         onOpenWhatsNew={handleOpenWhatsNew}
@@ -524,21 +596,43 @@ function VaultApp() {
       />
 
       {/* Docked Navigation Bar — top edge */}
-      {navPosition === 'top' && renderRail('top')}
+      {!isDuoRail && navPosition === 'top' && renderRail('top')}
 
       <div className="flex flex-1 overflow-hidden w-full">
         {/* Docked Navigation Rail — left edge (default) */}
-        {navPosition === 'left' && renderRail('left')}
+        {!isDuoRail && navPosition === 'left' && renderRail('left')}
 
         {/* Main Content Area / Expansive Main View Space */}
         <main
           className={`flex-1 min-w-0 focus:outline-none scroll-smooth ${
-            isDirectGamePlaying
-              ? 'p-0 overflow-hidden'
-              : 'p-4 sm:p-6 lg:p-8 overflow-y-auto'
+            isFullBleedView
+              ? `p-0 overflow-hidden ${
+                  isDuoRail
+                    ? duoSide === 'left'
+                      ? 'pl-16 sm:pl-20 lg:pl-24'
+                      : 'pr-16 sm:pr-20 lg:pr-24'
+                    : ''
+                }`
+              : `p-4 sm:p-6 lg:p-8 overflow-y-auto ${
+                  isDuoRail
+                    ? duoSide === 'left'
+                      ? 'pl-16 sm:pl-20 lg:pl-24'
+                      : 'pr-16 sm:pr-20 lg:pr-24'
+                    : ''
+                }`
           }`}
         >
-          <div className={isDirectGamePlaying ? 'h-full w-full' : 'w-full max-w-7xl mx-auto'}>
+          {/* The Christmas tree takes the main area, under the top bar and beside the rail */}
+          {showChristmasTree ? (
+            <ChristmasTreeModal isOpen onClose={() => setShowChristmasTree(false)} />
+          ) : (
+          <div
+            key={currentView}
+            className={
+              (isFullBleedView ? 'h-full w-full' : 'w-full max-w-7xl mx-auto') +
+              ' gv-rise'
+            }
+          >
           {currentView === 'home' && (
             <HomePage
               starredCount={starredCount}
@@ -650,6 +744,10 @@ function VaultApp() {
             />
           )}
 
+          {currentView === 'videos' && <VideosPage />}
+
+          {currentView === 'ai-chat' && <CopilotPage />}
+
           {currentView === 'settings' && (
             <SettingsPage
               onBackToHome={() => handleNavigate('home')}
@@ -660,14 +758,18 @@ function VaultApp() {
           )}
 
           </div>
+          )}
         </main>
 
         {/* Docked Navigation Rail — right edge */}
-        {navPosition === 'right' && renderRail('right')}
+        {!isDuoRail && navPosition === 'right' && renderRail('right')}
       </div>
 
       {/* Docked Navigation Bar — bottom edge */}
-      {navPosition === 'bottom' && renderRail('bottom')}
+      {!isDuoRail && navPosition === 'bottom' && renderRail('bottom')}
+
+      {/* Floating iPhone-duo Navigation Rail — right edge */}
+      {isDuoRail && renderDuoRail()}
 
       {/* Brief Bottom Confirmation Toast */}
       {showUnlockToast && (
@@ -698,11 +800,17 @@ function VaultApp() {
         </div>
       )}
 
+      {/* First-unlock question about the Christmas theme */}
+      <ChristmasPromptModal isOpen={showChristmasPrompt} onChoose={handleChristmasChoice} />
+
       {/* What's New in v1.5 Modal */}
       <WhatsNewModal
         isOpen={showWhatsNewModal}
         onClose={handleCloseWhatsNew}
       />
+
+      {/* Seasonal decorations: Christmas glow and falling snow */}
+      <ChristmasDecor />
 
       {/* Quick Return Link Problem Assistant Modal */}
       <QuickReturnFeedbackModal

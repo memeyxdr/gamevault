@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Menu, X, Lock, Sparkles } from 'lucide-react';
+import { Menu, X, Lock } from 'lucide-react';
 import { DiceIcon } from './DiceIcon';
-import { NextUpdateModal } from './NextUpdateModal';
 import { useSettings } from '../context/SettingsContext';
 
 interface NavbarProps {
@@ -25,11 +24,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLaunchRandomGame,
 }) => {
   const { settings, currentAccentHex, accentRgb } = useSettings();
-  const [nextUpdateOpen, setNextUpdateOpen] = useState(false);
 
   return (
-    <>
-      <header className="sticky top-0 z-50 shrink-0 w-full border-b border-orange-950/40 bg-neutral-950/95 backdrop-blur-md shadow-[0_4px_20px_-10px_rgba(234,88,12,0.15)]" style={{ borderColor: `rgba(${accentRgb}, 0.24)`, boxShadow: `0 4px 20px -10px rgba(${accentRgb}, 0.2)` }}>
+    <header className="sticky top-0 z-50 shrink-0 w-full border-b border-orange-950/40 bg-neutral-950/95 backdrop-blur-md shadow-[0_4px_20px_-10px_rgba(234,88,12,0.15)]" style={{ borderColor: `rgba(${accentRgb}, 0.24)`, boxShadow: `0 4px 20px -10px rgba(${accentRgb}, 0.2)` }}>
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-6 lg:px-8">
           {/* Zone 1: Wordmark & Mobile Toggle */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
@@ -50,36 +47,33 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={onOpenWhatsNew}
                 className="text-left font-semibold text-base sm:text-lg tracking-tight text-neutral-100 transition-colors hover:text-orange-200 flex items-center gap-1.5 sm:gap-2 group cursor-pointer"
-                title="Click to view What's new in v1.7"
+                title="Click to view What's new in v1.8"
               >
                 <span className="whitespace-nowrap">GameVault</span>
                 <span className="rounded-full border border-orange-500/50 bg-orange-500/15 px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-medium text-orange-400 group-hover:bg-orange-500/25 group-hover:border-orange-500/70 transition-colors whitespace-nowrap">
-                  v1.7
+                  v1.8
                 </span>
               </button>
 
-              {/* Peek at v1.8 — sits between the version pill and the Beta tag */}
-              <button
-                type="button"
-                onClick={() => setNextUpdateOpen(true)}
-                title="See what's planned for the next update"
-                className="hidden sm:inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-semibold whitespace-nowrap transition-all hover:brightness-125 cursor-pointer"
-                style={{
-                  borderColor: `rgba(${accentRgb}, 0.45)`,
-                  backgroundColor: `rgba(${accentRgb}, 0.1)`,
-                  color: currentAccentHex,
-                }}
-              >
-                <Sparkles className="h-2.5 w-2.5" />
-                <span>Next Update</span>
-              </button>
-
               <span
-                className="inline-flex items-center rounded-full border border-orange-500/40 bg-orange-500/10 px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-semibold text-orange-400 whitespace-nowrap shadow-xs"
+                className={
+                  settings.christmasTheme
+                    ? 'inline-flex items-center rounded-full border border-emerald-500/50 bg-emerald-500/15 px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-semibold text-emerald-300 whitespace-nowrap shadow-xs'
+                    : 'inline-flex items-center rounded-full border border-orange-500/40 bg-orange-500/10 px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-semibold text-orange-400 whitespace-nowrap shadow-xs'
+                }
                 title="GameVault Beta"
               >
                 Beta
               </span>
+
+              {settings.christmasTheme && (
+                <span
+                  className="hidden sm:inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[9px] sm:text-[10px] font-mono font-semibold text-red-300 whitespace-nowrap"
+                  title="Seasonal Christmas theme is on. Turn it off in Settings."
+                >
+                  🎄 Merry Christmas
+                </span>
+              )}
             </div>
           </div>
 
@@ -114,10 +108,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
         </div>
-      </header>
-
-      {/* External Gateway / AnyProxy Disclaimer Modal */}
-      <NextUpdateModal isOpen={nextUpdateOpen} onClose={() => setNextUpdateOpen(false)} />
-    </>
+    </header>
   );
 };
