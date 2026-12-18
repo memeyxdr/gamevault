@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowRight, Video, Sparkles, BellOff, Maximize2, PanelTop, Loader, Tag, Smartphone, Bot, TreePine } from 'lucide-react';
+import { X, ArrowRight, Video, Sparkles, BellOff, Maximize2, PanelTop, Loader, Tag, Smartphone, Bot, TreePine, Snowflake, BarChart3 } from 'lucide-react';
 
 interface WhatsNewModalProps {
   isOpen: boolean;
@@ -7,7 +7,7 @@ interface WhatsNewModalProps {
 }
 
 // Bumped when the notes change so the updated changelog is shown once more
-export const WHATS_NEW_STORAGE_KEY = 'gamevault_seen_v1_8_ai_chat';
+export const WHATS_NEW_STORAGE_KEY = 'gamevault_seen_v1_8_1';
 
 type ChangeKind = 'fix' | 'improvement' | 'animation';
 
@@ -26,7 +26,9 @@ interface ChangelogEntry {
     | 'loading'
     | 'tag'
     | 'duo'
-    | 'bot';
+    | 'bot'
+    | 'snow'
+    | 'analytics';
   badge?: string;
   bullets?: string[];
 }
@@ -132,6 +134,30 @@ const V1_8_CHANGES: ChangelogEntry[] = [
   },
   {
     kind: 'improvement',
+    title: 'Snowfall turns on with the Christmas theme',
+    icon: 'snow',
+    badge: 'v1.8.1',
+    detail:
+      'When the Christmas theme is on, snow falls across the screen too. Turning Christmas on also turns Snowfall on, and the Snowfall switch shows as on and locked while Christmas is on. The first unlock question and the Settings text now say this.',
+  },
+  {
+    kind: 'improvement',
+    title: 'Cloudflare Web Analytics added',
+    icon: 'analytics',
+    badge: 'v1.8.1',
+    detail:
+      'GameVault now loads the Cloudflare Web Analytics beacon from the page head. It loads once per visit, covers every page, and works with the GitHub Pages build. No other keys or secrets were changed.',
+  },
+  {
+    kind: 'improvement',
+    title: 'Version labels now read v1.8.1',
+    icon: 'tag',
+    badge: 'v1.8.1',
+    detail:
+      'Navbar badge, hero version pill, sidebar release-notes shortcut, Settings version line and this changelog header all read v1.8.1.',
+  },
+  {
+    kind: 'improvement',
     title: 'Version labels now read v1.8',
     icon: 'tag',
     detail:
@@ -157,6 +183,8 @@ const ENTRY_ICONS = {
   tag: Tag,
   duo: Smartphone,
   bot: Bot,
+  snow: Snowflake,
+  analytics: BarChart3,
 } as const;
 
 const FEATURED_CHANGES = V1_8_CHANGES.filter((entry) => entry.featured);
@@ -242,11 +270,11 @@ export const WhatsNewModal: React.FC<WhatsNewModalProps> = ({ isOpen, onClose })
           <div className="gv-rise space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
               <div className="gv-breathe inline-flex items-center rounded-full border border-orange-500/40 bg-orange-500/10 px-2.5 py-0.5 text-xs font-mono font-medium text-orange-400">
-                <span>v1.8</span>
+                <span>v1.8.1</span>
               </div>
             </div>
             <h2 id="whats-new-title" className="text-xl sm:text-2xl font-extrabold tracking-tight text-white font-mono flex items-center gap-2">
-              <span>What's new in v1.8</span>
+              <span>What's new in v1.8.1</span>
             </h2>
           </div>
 

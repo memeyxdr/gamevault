@@ -43,7 +43,8 @@ export const ChristmasDecor: React.FC = () => {
   }, []);
 
   const showTheme = settings.christmasTheme;
-  const showSnow = settings.snowfall && !settings.reduceMotion && !settings.performanceMode;
+  // Snow follows the Christmas theme too: when Christmas is on, snow falls.
+  const showSnow = (settings.snowfall || settings.christmasTheme) && !settings.reduceMotion && !settings.performanceMode;
 
   if (!showTheme && !showSnow) return null;
 

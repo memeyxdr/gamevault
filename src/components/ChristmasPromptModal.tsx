@@ -49,7 +49,7 @@ export const ChristmasPromptModal: React.FC<ChristmasPromptModalProps> = ({ isOp
 
         <p className="mt-4 flex items-center gap-1.5 text-xs text-neutral-400">
           <Snowflake className="h-3.5 w-3.5 text-sky-300" />
-          Snowfall starts off. You can switch it on in Settings.
+          Snowfall turns on with the Christmas theme. You can change it in Settings.
         </p>
 
         <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">

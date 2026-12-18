@@ -250,6 +250,10 @@ export const SettingsProvider: React.FC<{
   const updateSettings = useCallback((partial: Partial<GameVaultSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...partial };
+      // Turning the Christmas theme on turns snowfall on too
+      if (partial.christmasTheme === true) {
+        next.snowfall = true;
+      }
       try {
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
         if (next.defaultView) {

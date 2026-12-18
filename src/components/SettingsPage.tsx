@@ -47,7 +47,7 @@ const ERROR_REPORT_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSel_qnMs80ZZIFoIgV-VqPEvOd6ZDZjtbr-32cb9KHXrVuCqw/viewform?usp=dialog';
 export const GAME_SUGGESTION_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSdhulN_Qrg7223ug-iI4J3KmN5nJSepxTMDyFNSov4IE4xH8A/viewform?usp=dialog';
-const APP_VERSION = 'v1.8';
+const APP_VERSION = 'v1.8.1';
 
 const NAV_POSITION_ICONS: Record<NavPosition, React.ComponentType<{ className?: string }>> = {
   left: PanelLeft,
@@ -625,24 +625,27 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               <p className="text-xs text-neutral-400 leading-relaxed">
                 Makes white dots fall across the screen. The dots never block clicks, so the app
                 works the same with them on. Snow is paused while Reduce Motion or Performance
-                Mode is on.
+                Mode is on. Snowfall is always on while the Christmas theme is on.
               </p>
             </div>
 
             <button
               type="button"
               role="switch"
-              aria-checked={settings.snowfall}
+              aria-checked={settings.snowfall || settings.christmasTheme}
               aria-label="Snowfall"
+              disabled={settings.christmasTheme}
               onClick={() => updateSettings({ snowfall: !settings.snowfall })}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                settings.snowfall ? 'bg-emerald-500' : 'bg-neutral-800'
+              className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+                settings.christmasTheme ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+              } ${
+                settings.snowfall || settings.christmasTheme ? 'bg-emerald-500' : 'bg-neutral-800'
               }`}
             >
               <span
                 aria-hidden="true"
                 className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                  settings.snowfall ? 'translate-x-5' : 'translate-x-0'
+                  settings.snowfall || settings.christmasTheme ? 'translate-x-5' : 'translate-x-0'
                 }`}
               />
             </button>
